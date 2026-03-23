@@ -9,12 +9,17 @@ import pycountry
 
 app = Flask(__name__)
 
-API_KEY = "YOUR_API_KEY"
+# add your OpenWeatherMap API key here
+#create from openweathermap.org
+
+API_KEY = "4a0d54e3d5e62026af5d5e51844ef022"
 BASE_URL = "https://api.openweathermap.org/data/2.5/weather"
+
 
 def get_country_name(code):
     country = pycountry.countries.get(alpha_2=code)
     return country.name if country else code
+
 
 def get_weather(city):
     params = {
@@ -46,37 +51,25 @@ def get_weather(city):
             "sunrise": datetime.fromtimestamp(sys["sunrise"]).strftime('%I:%M %p'),
             "sunset": datetime.fromtimestamp(sys["sunset"]).strftime('%I:%M %p')
         }
-    else:
-        return None
-    
-app = Flask(__name__)
+
+    return None
+
 
 @app.route("/", methods=["GET", "POST"])
 def home():
-    data = ""
+    weather = None
+    output = ""
 
     if request.method == "POST":
         city = request.form.get("city")
-        data = f"You entered: {city}"
 
-    return render_template("index.html", output=data)
+        if city:
+            weather = get_weather(city)
+            if not weather:
+                output = f"City not found. Please try again. {city}"
+
+    return render_template("index.html", output=output, weather=weather)
+
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-print(request.form)
-    
-
-
-
-# @app.route("/", methods=["GET", "POST"])
-# def index():
-#     weather_data = None
-#     if request.method == "POST":
-#         city = request.form["city"]
-#         weather_data = get_weather(city)
-
-#     return render_template("index.html", weather=weather_data)
-
-# if __name__ == "__main__":
-#     app.run(debug=True)
